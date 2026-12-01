@@ -1,1 +1,37 @@
-Run ./setup.sh first
+== The hook ==
+PASS  hooks/commit-msg exists and is executable
+PASS  accepts: feat: add qr codes
+PASS  accepts: fix(api): handle empty body
+PASS  accepts: docs: update readme
+PASS  accepts: chore(deps): bump fastapi
+PASS  accepts: feat(stats)!: rename fields
+PASS  accepts: refactor: split router
+PASS  accepts: ci: add lint job
+PASS  rejects: fixed stuff
+PASS  rejects: wip
+PASS  rejects: Feat: Capital type
+PASS  rejects: feat:no space
+PASS  rejects: feat: 
+PASS  rejects: update
+PASS  rejects: feature: wrong type
+PASS  rejects: fix(): empty scope
+PASS  the hook is switched on in the sandbox repository
+== changelog.sh ==
+PASS  lists the new features
+PASS  lists the bug fixes
+PASS  has a BREAKING section with the renamed fields
+PASS  leaves out chore, wip and unstructured commits
+PASS  only contains commits since the last tag (not v1.0.0 era)
+INFO  yes: (Part 3, copy one line) a Documentation section lists update README
+== next-version.sh (ready-made, shown for information: INFO lines never fail) ==
+INFO  yes: seeded history (breaking change) gives 2.0.0
+INFO  yes: one fix gives 1.0.1
+INFO  yes: a feature and a fix give 1.1.0
+INFO  yes: a BREAKING CHANGE footer gives 2.0.0
+INFO  yes: only docs and chore commits give 1.0.0 (no release needed)
+== Cleaning up the history ==
+PASS  branch 'cleaned' exists in the sandbox
+PASS  every commit on cleaned since v1.2.0 passes your hook
+PASS  cleaned has the same number of commits as main (you reworded, not dropped)
+
+ALL CHECKS PASSED (25/25)
