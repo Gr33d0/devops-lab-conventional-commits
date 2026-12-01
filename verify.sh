@@ -22,12 +22,25 @@ for m in "fixed stuff" "wip" "Feat: Capital type" "feat:no space" "feat: " "upda
   check "rejects: $m"                                     rejects "$m"; done
 check "the hook is switched on in the sandbox repository" bash -c "[ -x \"\$(git -C '$SB' config core.hooksPath)/commit-msg\" ]"
 
+# leaves_out_the_rest: every commit since the last tag that is NOT a feature, a fix, docs or a breaking change
+# (chore, wip, fix stuff... as the history is NOW: a commit reworded in Part 5 into "fix: ..." may be listed)
+# must be missing from the changelog.
+leaves_out_the_rest() {
+  local tag s rest
+  tag=$(git -C "$SB" describe --tags --abbrev=0)
+  while IFS= read -r s; do
+    grep -qE '^(feat|fix|docs)(\([a-z0-9-]+\))?: |^[a-z]+(\([a-z0-9-]+\))?!: ' <<< "$s" && continue
+    rest=$(sed -E 's/^[a-z]+(\([a-z0-9-]+\))?!?: //' <<< "$s")
+    grep -qxF -- "- $rest" <<< "$out" && return 1
+  done < <(git -C "$SB" log "$tag"..HEAD --format=%s)
+  return 0
+}
 echo "== changelog.sh =="
 out=$(./changelog.sh 2>/dev/null)
 check "lists the new features"                           bash -c "grep -q 'add custom aliases' <<< \"$out\""
 check "lists the bug fixes"                              bash -c "grep -q 'handle empty url' <<< \"$out\" && grep -q 'return 404 for unknown code' <<< \"$out\""
 check "has a BREAKING section with the renamed fields"   bash -c "grep -qi 'breaking' <<< \"$out\" && grep -q 'rename fields' <<< \"$out\""
-check "leaves out chore, wip and unstructured commits"   bash -c "! grep -qE 'bump fastapi|^.*wip|fix stuff' <<< \"$out\""
+check "leaves out chore, wip and unstructured commits"   leaves_out_the_rest
 check "only contains commits since the last tag (not v1.0.0 era)" bash -c "! grep -q 'reject urls without scheme' <<< \"$out\""
 info "(Part 3, copy one line) a Documentation section lists update README" bash -c "grep -q '^### Documentation' <<< \"$out\" && grep -q 'update README' <<< \"$out\""
 
